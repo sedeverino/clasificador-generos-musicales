@@ -49,7 +49,7 @@ Estructura interna de `data/` (la crean los scripts, no se arma a mano):
 
 ```
 data/
-├── raw/            Descarga cruda del dataset (archivos parquet de Hugging Face)
+├── raw/            Descarga cruda del dataset (gtzan.tar.gz y gtzan.py de Hugging Face)
 ├── audio/          WAV extraídos: audio/<split>/<genero>/*.wav + manifest.csv
 ├── processed/      Tensores listos para entrenar: train.pt, val.pt, test.pt + manifest.json
 ├── checkpoints/    Pesos y curvas de cada corrida de entrenamiento
@@ -62,12 +62,12 @@ data/
 
 | Aspecto | Decisión |
 |---|---|
-| **Dataset** | **GTZAN, versión *fault-filtered*** del repo de Hugging Face [`confit/gtzan`](https://huggingface.co/datasets/confit/gtzan): 10 géneros, clips de 30 s a 22050 Hz, **443 / 197 / 290** clips para train / validación / prueba (930 en total) |
+| **Dataset** | **GTZAN, versión *fault-filtered*** del repo de Hugging Face [`yangwang825/gtzan`](https://huggingface.co/datasets/yangwang825/gtzan): 10 géneros, clips de 30 s a 22050 Hz, **443 / 197 / 290** clips para train / validación / prueba (930 en total). El audio viene en `.au` dentro de un `gtzan.tar.gz` de 1,2 GB |
 | **Modelo a ajustar** | **ResNet18** de `torchvision.models` con pesos `IMAGENET1K_V1` (≈ 11,7 M de parámetros; el `.pth` pesa unas pocas decenas de MB). Alternativa a comparar en el paso 3: EfficientNet-B0 |
 | **Framework** | **PyTorch + torchvision**. En el entorno local de desarrollo: `torch==2.5.1+cpu` y `torchvision==0.20.1+cpu` —alcanza, porque los pasos 1, 2, 4 y 5 no usan GPU—. En Colab **no se instalan**: se usa el que trae el runtime |
 | **App** | **Streamlit 1.68.0** (la última publicada al 3-dic-2026). Streamlit ya no soporta Python 3.10 desde la 1.66: usar **Python 3.11 o 3.12** y elegir esa misma versión al desplegar |
 | **Audio** | `librosa` + `soundfile` para leer audio y calcular el espectrograma. **No usar `torchaudio.datasets` ni `torchaudio.load`**: desde la 2.9 TorchAudio está en fase de mantenimiento y la lectura/escritura pasó a TorchCodec |
-| **Descarga** | `huggingface_hub` + `pyarrow`/`pandas`. Se evita `datasets` para no depender del decodificador de audio de TorchCodec: se leen los bytes del parquet y se escriben como WAV |
+| **Descarga** | `huggingface_hub` + `tarfile` + `soundfile`. Se evita `datasets` por dos razones: para no depender del decodificador de audio de TorchCodec, y porque este repo es de los que traen *script* de carga, que `datasets` ya no soporta desde la 3.x |
 | **Métricas** | `scikit-learn`: Accuracy, **macro F1**, **MCC**, precision y recall (macro) |
 | **Entrenamiento** | **Google Colab con CUDA** |
 | **Notebooks** | `jupyter` + `nbconvert` (ejecutar y exportar), `nbstripout` (no commitear outputs), `ipykernel` |
@@ -77,7 +77,12 @@ Notas sobre las decisiones:
 
 - **Por qué la partición *fault-filtered*.** El GTZAN original tiene etiquetas dudosas y canciones
   repetidas; esta versión las filtra a mano y ya trae su propio reparto train / validación / prueba.
-  Usamos ese reparto tal cual (ver "Respetar el split" más abajo).
+  Usamos ese reparto tal cual (ver "Respetar el split" más abajo). Las tres listas de clips viven en
+  el `gtzan.py` del repo, como `FILTERED_TRAIN` (443), `FILTERED_VALID` (197) y `FILTERED_TEST` (290);
+  cada clip se asigna por el nombre del archivo, no por carpeta.
+- **Por qué este repo y no `confit/gtzan`.** Era la primera opción y hubo que descartarla: es un repo
+  *gated*, devuelve `401` sin aprobación manual de Hugging Face, y además no publica parquet sino un
+  zip. `yangwang825/gtzan` es público y trae la misma partición.
 - **Por qué la versión de Streamlit se pinea.** El comando de instalación de `prod/requirements.txt`
   debe dar el mismo resultado hoy y el día de la defensa.
 - **Versión de PyTorch.** El paso 3 guarda `torch.__version__` y `torchvision.__version__` dentro del
@@ -133,7 +138,7 @@ porque un notebook ejecutado con `nbconvert` no recibe argumentos de línea de c
 
 | Paso | Notebook (en `dev/`) | Consume | Produce |
 |---|---|---|---|
-| 1 | `01_download_and_extract.ipynb` | repo `confit/gtzan` en Hugging Face | `data/raw/` y `data/audio/` |
+| 1 | `01_download_and_extract.ipynb` | repo `yangwang825/gtzan` en Hugging Face | `data/raw/` y `data/audio/` |
 | 2 | `02_preprocess_and_dataset.ipynb` | `data/audio/` | `data/processed/` |
 | 3 | `03_train.ipynb` (`ARCH=resnet18`) | `data/processed/` | `data/checkpoints/` |
 | 4 | `04_evaluate_model.ipynb` | `data/checkpoints/` y `data/processed/` | `data/results/` |
@@ -158,16 +163,20 @@ El pipeline tiene que dar el mismo resultado en cualquier máquina. Para eso:
 
 ### Paso 1 — `01_download_and_extract.ipynb`
 
-- Descarga el repo `confit/gtzan` con `huggingface_hub.snapshot_download` a `data/raw/`. No hace falta
-  token: el dataset es público.
-- **Extrae** el audio de los parquet (los bytes están en la columna `audio`) y escribe un WAV por
-  clip en `data/audio/<split>/<genero>/`.
+- Descarga el repo `yangwang825/gtzan` con `huggingface_hub.snapshot_download` a `data/raw/`. No hace
+  falta token: el dataset es público.
+- **Extrae** `gtzan.tar.gz` con `tarfile` y **convierte** cada clip de `.au` a WAV con `soundfile`,
+  en `data/audio/<split>/<genero>/`.
+- El split de cada clip sale de las listas `FILTERED_TRAIN` / `FILTERED_VALID` / `FILTERED_TEST` del
+  `gtzan.py` del repo, que se parsean del archivo descargado y se copian al manifiesto. No se arma
+  un reparto propio.
 - Genera `data/audio/manifest.csv` con `ruta, genero, label, split`.
 - **Valida** al terminar: 10 clases, y 443 / 197 / 290 clips por split. Si no coinciden, falla.
 - Si `data/audio/` ya existe, aborta. Si `data/raw/` ya existe, saltea la descarga y solo extrae.
 
-> Al implementarlo, verificar que la columna de audio traiga bytes WAV. Si el formato cambió, ajustar
-> la extracción y dejarlo anotado en el manifiesto.
+> Al implementarlo, verificar que los `.au` estén a 22050 Hz y en mono: si alguno no lo está, se
+> remuestrea en este paso y se deja anotado en el manifiesto. Si el repo cambiara de formato, ajustar
+> la extracción y anotarlo igual.
 
 ### Paso 2 — `02_preprocess_and_dataset.ipynb`
 
@@ -306,7 +315,7 @@ import os, sys
 if "google.colab" in sys.modules and not os.path.exists("config.py"):
     os.system("git clone https://github.com/sedeverino/clasificador-generos-musicales repo")
     os.chdir("repo/dev")
-    os.system("pip install -q librosa soundfile huggingface_hub pyarrow scikit-learn")
+    os.system("pip install -q librosa soundfile huggingface_hub scikit-learn")
 ```
 
 - **Celda 2, entorno:** `config.imprimir_entorno()`, que imprime fecha y hora, dispositivo, versiones
@@ -427,7 +436,7 @@ Tres cosas que muerden en Colab:
 Ejemplos:
 
 ```
-dataset: extrae los wav del parquet y valida los conteos por split
+dataset: extrae los wav del tar.gz y valida los conteos por split
 preprocesamiento: agrega mascaras de tiempo y frecuencia en train
 entrenamiento: ajusta resnet18 en dos fases con lr diferenciado
 fix: corrige el promedio de probabilidades por clip en el paso 4

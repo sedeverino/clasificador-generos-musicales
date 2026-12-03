@@ -22,7 +22,7 @@ probabilidades de todas sus ventanas y se informa el **top 3** de géneros.
 
 | | |
 |---|---|
-| **Dataset** | [GTZAN *fault-filtered*](https://huggingface.co/datasets/confit/gtzan) — 930 clips de 30 s (443 / 197 / 290 para entrenamiento, validación y prueba) |
+| **Dataset** | [GTZAN *fault-filtered*](https://huggingface.co/datasets/yangwang825/gtzan) — 930 clips de 30 s (443 / 197 / 290 para entrenamiento, validación y prueba) |
 | **Modelo** | ResNet18 (`IMAGENET1K_V1`) con *fine-tuning* en dos fases |
 | **Framework** | PyTorch + torchvision |
 | **Interfaz** | Streamlit |

@@ -8,7 +8,7 @@
 #
 # EN COLAB NO SE INSTALA TORCH. El runtime ya trae uno compilado contra su CUDA;
 # forzar otra versión es lento y puede romper la GPU. Allá se instala solo lo que
-# falte (librosa, soundfile, huggingface_hub, pyarrow, scikit-learn).
+# falte (librosa, soundfile, huggingface_hub, scikit-learn).
 
 # --- Modelo ---------------------------------------------------------------
 # En Windows, PyPI sirve la rueda de CPU. En Linux, `torch==2.5.1` baja la rueda
@@ -23,10 +23,11 @@ torchvision==0.20.1
 librosa==1.0.1
 soundfile==0.14.0
 
-# --- Dataset: se leen los parquet de Hugging Face y se escriben los WAV ----
-# No se usa `datasets`, para no depender del decodificador de audio de TorchCodec.
+# --- Dataset -------------------------------------------------------------
+# Se baja gtzan.tar.gz del Hub, se descomprime con tarfile y se convierte el
+# audio .au a WAV con soundfile. No se usa `datasets`: depende del decodificador
+# de TorchCodec y ya no soporta repos con script de carga (ver AGENTS.md, 3).
 huggingface_hub==2.3.0
-pyarrow==26.0.1
 pandas==2.2.3
 
 # --- Cálculo y métricas ---------------------------------------------------
