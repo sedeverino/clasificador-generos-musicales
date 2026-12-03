@@ -1,0 +1,97 @@
+<!-- PLANTILLA del resumen de un paso. Copiar a NN_<nombre_del_notebook>.html
+     (el mismo nombre que el notebook de dev/) y reemplazar todo lo que está entre
+     corchetes. Los archivos que empiezan con "_" los ignora el generador.
+
+     Es un FRAGMENTO: solo el cuerpo. Sin <html>, sin <head>, sin <body>, sin <link>
+     al CSS: el esqueleto lo pone docs/generar_pdf.py.
+
+     Techo 7 páginas, y es techo, no objetivo: los pasos 1, 2 y 5 se explican bien en
+     3 o 4. Lo que no entra se va al documento general, que no tiene tope.
+
+     Imprimir con:  python docs/generar_pdf.py pasos/NN_<nombre>.html             -->
+
+<h1>[Título del paso: qué hace, en una línea]</h1>
+<p class="subtitulo">[Una frase de bajada: para qué existe este paso dentro del pipeline.]</p>
+
+<!-- FICHA DE CORRIDA: obligatoria. Es lo que hace que el documento declare qué corrida
+     está documentando. Sale del output de config.imprimir_entorno(). -->
+<table class="ficha">
+  <tr><th>Notebook</th><td>dev/NN_[nombre].ipynb</td></tr>
+  <tr><th>Corrida</th><td>[AAAA-MM-DD HH:MM] &middot; [duración]</td></tr>
+  <tr><th>Entorno</th><td>[CPU local / Colab T4] &middot; Python [x.y.z]</td></tr>
+  <tr><th>Versiones</th><td>torch [x.y.z] &middot; torchvision [x.y.z] &middot; librosa [x.y.z]</td></tr>
+  <tr><th>Semilla</th><td>[valor de config.SEMILLA]</td></tr>
+  <tr><th>Dataset</th><td>confit/gtzan @ [revision]</td></tr>
+</table>
+
+<h2>Qué hace el paso y por qué existe</h2>
+<p>
+  [Dos o tres párrafos. Qué problema resuelve este paso y por qué no se puede saltear.
+  Hablar del <em>para qué</em>, no del cómo: el cómo va en la sección 3.]
+</p>
+
+<h2>Contrato: qué lee y qué escribe</h2>
+<table>
+  <thead><tr><th>Dirección</th><th>Ruta</th><th>Contenido</th></tr></thead>
+  <tbody>
+    <tr><td>Lee</td><td><code>[data/...]</code></td><td>[qué espera encontrar]</td></tr>
+    <tr><td>Escribe</td><td><code>[data/...]</code></td><td>[qué deja, con formas y tipos]</td></tr>
+    <tr><td>Escribe</td><td><code>[data/.../manifest.json]</code></td><td>parámetros, versiones, cantidades y semilla</td></tr>
+  </tbody>
+</table>
+<div class="nota">
+  <p>
+    El paso aborta si el destino ya existe: para rehacerlo hay que borrarlo. Es la regla
+    de la sección 4 de AGENTS.md, y evita pisar una corrida buena sin querer.
+  </p>
+</div>
+
+<h2>El código, bloque por bloque</h2>
+<p>
+  [Recorrer el notebook celda por celda, agrupando. De cada bloque: qué hace y por qué
+  así. <strong>No transcribir el código completo</strong> &mdash;se desactualiza solo y se
+  come la mitad de las páginas&mdash;: van los fragmentos que la explicación necesita.]
+</p>
+<pre><code>[fragmento corto y representativo, de 5 a 15 líneas]</code></pre>
+<p>
+  [Qué hace ese fragmento, y el detalle que no es obvio leyéndolo: por qué ese
+  <code>hop_length</code>, por qué <span class="k">float16</span>, por qué ese orden.]
+</p>
+
+<h2>Decisiones técnicas y alternativas descartadas</h2>
+<ul>
+  <li><strong>[Decisión]:</strong> [qué se eligió]. [Por qué]. Alternativa descartada: [cuál y por qué no].</li>
+  <li><strong>[Decisión]:</strong> [ídem].</li>
+</ul>
+
+<h2>Resultados de la corrida</h2>
+<p>[Una frase: qué salió. Los números salen del <code>resumen.json</code> de la corrida, no de la memoria.]</p>
+<table>
+  <thead><tr><th>Métrica</th><th>Valor</th><th>Esperado</th></tr></thead>
+  <tbody>
+    <tr><td>[clips por split]</td><td>[443 / 197 / 290]</td><td>443 / 197 / 290</td></tr>
+    <tr><td>[ventanas generadas]</td><td>[N]</td><td>&mdash;</td></tr>
+  </tbody>
+</table>
+
+<!-- Figura real:
+<figure>
+  <img src="../../data/results/[figura].png" alt="[descripción]">
+  <figcaption>[Qué muestra la figura y qué hay que mirar en ella.]</figcaption>
+</figure>
+     Mientras la figura no exista, dejar el hueco rotulado: -->
+<div class="marco-vacio">acá va ../../data/results/[figura].png</div>
+
+<div class="aviso">
+  <p>
+    [Si esta corrida se hizo en local y la de entrega se hace en Colab, los números
+    pueden no coincidir: distinta versión de torch, GPU en vez de CPU, no determinismo
+    de cuDNN. Decirlo acá, no esconderlo.]
+  </p>
+</div>
+
+<h2>Verificaciones y errores conocidos</h2>
+<ul>
+  <li><strong>Verifica:</strong> [qué chequea el paso antes de darse por bueno, y qué pasa si falla].</li>
+  <li><strong>Error conocido:</strong> [síntoma] &rarr; [causa] &rarr; [qué hacer].</li>
+</ul>

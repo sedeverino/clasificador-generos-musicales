@@ -1,0 +1,27 @@
+# Entorno de la app de Streamlit. Es lo único que necesita el despliegue.
+#
+#     pip install -r prod/requirements.txt
+#     streamlit run prod/app.py
+#
+# Streamlit Cloud no tiene GPU: torch va en versión CPU, nunca la rueda CUDA.
+# Streamlit no soporta Python 3.10 desde la 1.66: elegir Python 3.11 o 3.12 al
+# desplegar.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- PROVISORIO ------------------------------------------------------------
+# El pin autoritativo de torch/torchvision es el que el paso 3 guarda DENTRO del
+# checkpoint (la versión de Colab, que es donde se entrena). Mientras no exista
+# el primer modelo entrenado, acá quedan las versiones del entorno local. Al
+# exportar el modelo (paso 5) hay que comparar contra `modelo.pth` y corregir.
+torch==2.5.1
+torchvision==0.20.1
+# ---------------------------------------------------------------------------
+
+streamlit==1.68.0
+
+# Mismo preprocesamiento que dev/: prod/utils.py copia los parámetros de audio,
+# así que estas versiones tienen que coincidir con las de dev/requirements.txt.
+librosa==1.0.1
+soundfile==0.14.0
+numpy==2.5.5
+matplotlib==3.9.3

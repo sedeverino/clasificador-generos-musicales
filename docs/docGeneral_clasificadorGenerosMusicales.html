@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="file:///C:/Users/54261/projects/clasificador-generos-musicales/docs/estilo.css">
+</head>
+<body class="doc-general">
+<p class="cinta">Clasificador de géneros musicales &middot; TP Integrador — Redes Neuronales Profundas — UTN FRM</p>
+<section class="parte primera">
+<!-- Introducción del documento general. Fragmento: solo el cuerpo.
+     Se imprime con:  python docs/generar_pdf.py                                  -->
+
+<h1>Clasificador de géneros musicales</h1>
+<p class="subtitulo">
+  Documento general del ciclo de vida del proyecto. Trabajo Práctico Integrador de Redes
+  Neuronales Profundas, Ingeniería en Sistemas de Información, UTN Facultad Regional Mendoza.
+</p>
+
+<h2>Qué hace el proyecto</h2>
+<p>
+  El sistema recibe un fragmento de audio y predice a cuál de diez géneros musicales
+  pertenece: <em>blues, classical, country, disco, hiphop, jazz, metal, pop, reggae</em> y
+  <em>rock</em>. El audio no se clasifica como señal sino como imagen: se lo corta en
+  ventanas de tres segundos, cada ventana se convierte en un espectrograma de Mel en escala
+  logarítmica, y ese espectrograma se le da a una red convolucional preentrenada en ImageNet
+  a la que se le hizo <em>fine-tuning</em> sobre el dataset del problema.
+</p>
+<pre><code>audio (.wav/.mp3) → ventanas de 3 s → espectrograma de Mel → CNN (fine-tuning) → probabilidades por género</code></pre>
+<p>
+  La predicción que se muestra no es la de una ventana sino la del clip completo: se
+  promedian las probabilidades de todas sus ventanas y se informa el top 3 de géneros. La
+  interfaz es una aplicación web en Streamlit que acepta un archivo de audio, lo reproduce,
+  muestra su espectrograma y devuelve esa predicción.
+</p>
+
+<h2>Las decisiones que lo definen</h2>
+<table>
+  <thead><tr><th>Aspecto</th><th>Decisión</th><th>Por qué</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>Dataset</td>
+      <td>GTZAN, partición <em>fault-filtered</em> (930 clips de 30 s: 443 / 197 / 290)</td>
+      <td>El GTZAN original tiene etiquetas dudosas y canciones repetidas entre particiones; esta versión las filtra a mano y trae su propio reparto</td>
+    </tr>
+    <tr>
+      <td>Modelo</td>
+      <td>ResNet18 con pesos <code>IMAGENET1K_V1</code>, ajustado en dos fases</td>
+      <td>≈ 11,7 M de parámetros: alcanza para el problema y el checkpoint entra holgado en el límite de 100 MB de GitHub</td>
+    </tr>
+    <tr>
+      <td>Representación</td>
+      <td>Espectrograma de Mel, 128 bandas, ventanas de 3 s</td>
+      <td>Convierte un problema de audio en uno de visión, que es donde sirve una red preentrenada en imágenes</td>
+    </tr>
+    <tr>
+      <td>Evaluación</td>
+      <td>Accuracy, macro F1, MCC, precision y recall, por ventana y por clip</td>
+      <td>Macro F1 y MCC no se dejan engañar por el desbalance entre clases, y lo que importa en la práctica es el acierto por clip</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>Cómo está hecho este documento</h2>
+<p>
+  Este documento está <strong>vivo</strong>: crece a medida que avanza el proyecto y se
+  mantiene al día después de cada etapa. No se escribe a mano de punta a punta, se
+  <strong>ensambla</strong>: <code>docs/generar_pdf.py</code> concatena esta introducción con
+  la narrativa de cada etapa y con el resumen de cada paso del pipeline, que son los mismos
+  documentos de siete páginas que se entregan por separado. Documentar un paso, entonces,
+  actualiza este documento sin tocarlo.
+</p>
+<div class="nota">
+  <p>
+    Cada paso del pipeline deja además un <strong>PDF de evidencia</strong>
+    (<code>docs/corridas/</code>) con el notebook ejecutado y sus salidas reales. Este
+    documento explica <em>qué</em> se hizo y <em>por qué</em>; la evidencia muestra
+    <em>que se hizo</em>. Los notebooks del repositorio se versionan sin salidas, así que la
+    evidencia es el registro de cada corrida.
+  </p>
+</div>
+
+</section>
+</body>
+</html>

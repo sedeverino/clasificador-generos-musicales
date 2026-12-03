@@ -1,0 +1,28 @@
+# Datos: los regenera el pipeline (~1,2 GB de descarga). Nunca entran al repo.
+/data/
+
+# Artefactos pesados, en cualquier ubicación.
+# Ojo: *.pt son los tensores del paso 2; prod/modelo.pth SÍ se versiona.
+*.wav
+*.parquet
+*.pt
+
+# Material de la cátedra: se usa en local, no se republica.
+docs/Trabajo Práctico Integrador*.pdf
+
+# Intermedio generado de los PDF de evidencia: al repo entra solo el .pdf.
+docs/corridas/*.html
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+
+# Sistema operativo y editores
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

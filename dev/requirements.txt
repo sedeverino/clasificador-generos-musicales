@@ -1,0 +1,44 @@
+# Entorno del pipeline (pasos 1 a 5) y de los notebooks. Python 3.11 o 3.12.
+#
+#     pip install -r dev/requirements.txt
+#
+# Los pines salen de un `pip freeze` del entorno donde el pipeline corrió bien
+# (Windows 11, Python 3.12.1). Si se bumpea una dependencia acá, hay que bumpear
+# la misma en prod/requirements.txt: un solo pin por dependencia en todo el repo.
+#
+# EN COLAB NO SE INSTALA TORCH. El runtime ya trae uno compilado contra su CUDA;
+# forzar otra versión es lento y puede romper la GPU. Allá se instala solo lo que
+# falte (librosa, soundfile, huggingface_hub, pyarrow, scikit-learn).
+
+# --- Modelo ---------------------------------------------------------------
+# En Windows, PyPI sirve la rueda de CPU. En Linux, `torch==2.5.1` baja la rueda
+# con CUDA: para un entorno CPU, agregar
+#   --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.5.1
+torchvision==0.20.1
+
+# --- Audio y espectrogramas -----------------------------------------------
+# No se usa torchaudio: desde la 2.9 está en mantenimiento y la lectura/escritura
+# pasó a TorchCodec (ver la sección 3 de AGENTS.md).
+librosa==1.0.1
+soundfile==0.14.0
+
+# --- Dataset: se leen los parquet de Hugging Face y se escriben los WAV ----
+# No se usa `datasets`, para no depender del decodificador de audio de TorchCodec.
+huggingface_hub==2.3.0
+pyarrow==26.0.1
+pandas==2.2.3
+
+# --- Cálculo y métricas ---------------------------------------------------
+# numpy 2.x convive con torch 2.5.1 (verificado en este entorno).
+numpy==2.5.5
+scikit-learn==1.6.0
+matplotlib==3.9.3
+
+# --- Notebooks ------------------------------------------------------------
+# nbconvert ejecuta y exporta; nbstripout evita commitear outputs; ipykernel
+# registra el kernel (ver la sección 5 de AGENTS.md).
+nbconvert==7.17.2
+nbformat==5.11.1
+ipykernel==7.4.0
+nbstripout==0.9.2

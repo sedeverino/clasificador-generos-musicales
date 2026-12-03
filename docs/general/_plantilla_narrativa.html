@@ -1,0 +1,31 @@
+<!-- PLANTILLA de la narrativa de una etapa, para el documento general. Copiar a
+     NN_narrativa.html, con el mismo número que el paso al que precede. Los archivos
+     que empiezan con "_" los ignora el generador.
+
+     El generador ensambla el documento general así:
+
+         general/00_introduccion.html
+         general/01_narrativa.html   ->  pasos/01_download_and_extract.html
+         general/02_narrativa.html   ->  pasos/02_preprocess_and_dataset.html
+         ...
+         general/99_cierre.html
+
+     O sea: esto NO repite lo que dice el resumen del paso, que viene inmediatamente
+     después. Lo que hace es hilvanar: de dónde venimos, qué hacía falta resolver acá,
+     y qué quedó habilitado para la etapa siguiente. Unas 250 palabras alcanzan.
+
+     Es un FRAGMENTO: solo el cuerpo, sin <html> ni <head>.                        -->
+
+<h1>Etapa N &mdash; [nombre de la etapa]</h1>
+<p class="subtitulo">[Semana N de la cursada &middot; qué entregable de la cátedra cubre.]</p>
+
+<p>
+  [De dónde venimos: qué dejó la etapa anterior y qué faltaba para poder seguir.]
+</p>
+<p>
+  [Qué problema había que resolver en esta etapa, planteado antes de contar la solución.
+  Si hubo un cambio de plan respecto de lo previsto, acá es donde se cuenta y se justifica.]
+</p>
+<p>
+  [Qué quedó habilitado para la etapa siguiente.]
+</p>
